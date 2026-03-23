@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FishBaby 🐠 Task Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Nunito', 'Segoe UI', sans-serif;
+            background: #0a3d55;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── Header ── */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 22px;
+            background: rgba(0,15,35,0.7);
+            backdrop-filter: blur(14px);
+            border-bottom: 2px solid rgba(100,220,255,0.18);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 900;
+            color: #7DF9FF;
+            text-shadow: 0 0 18px rgba(125,249,255,0.7);
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-add-new {
+            background: linear-gradient(135deg, #FF8C42, #E05000);
+            border: none;
+            border-radius: 22px;
+            padding: 8px 22px;
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 14px rgba(255,140,66,0.45);
+            transition: all 0.22s;
+            font-family: inherit;
+        }
+
+        .btn-add-new:hover { transform:translateY(-2px); filter:brightness(1.12); }
+
+        .scoreboard { display:flex; gap:10px; align-items:center; }
+
+        .score-chip {
+            background: rgba(255,215,0,0.12);
+            border: 2px solid rgba(255,215,0,0.35);
+            border-radius: 20px;
+            padding: 5px 14px;
+            color: #FFD700;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .score-chip.pop { animation: scorePop 0.4s ease; }
+
+        @keyframes scorePop {
+            0%  { transform:scale(1); }
+            40% { transform:scale(1.4); color:#fff; }
+            100%{ transform:scale(1); }
+        }
+
+        /* ── Layout ── */
+        .main { display:flex; flex:1; overflow:hidden; }
+
+        /* ── Left Panel — Category Cards ── */
+        .left-panel {
+            width: 370px;
+            min-width: 370px;
+            background: rgba(0,10,28,0.55);
+            backdrop-filter: blur(18px);
+            border-right: 2px solid rgba(100,220,255,0.1);
+            overflow-y: auto;
+            padding: 14px 12px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 50;
+        }
+
+        .left-panel::-webkit-scrollbar { width:4px; }
+        .left-panel::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:4px; }
+
+        /* ── Category Card ── */
+        .cat-card {
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+            flex-shrink: 0;
+        }
+
+        .cat-card-head {
+            padding: 16px 18px 14px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .cat-card.dharma  .cat-card-head { background: linear-gradient(135deg, #3B5BDB 0%, #5C4AC7 50%, #7C3AED 100%); }
+        .cat-card.tapasya .cat-card-head { background: linear-gradient(135deg, #9C36B5 0%, #C44B8A 50%, #E64980 100%); }
+        .cat-card.peace   .cat-card-head { background: linear-gradient(135deg, #0F9B8E 0%, #1BAD9E 50%, #38D9A9 100%); }
+
+        .cat-head-text { flex:1; }
+
+        .cat-head-text h3 {
+            font-size: 20px;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        .cat-head-text .cat-sub {
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 2px;
+        }
+
+        .cat-head-text .cat-path {
+            font-size: 11px;
+            color: rgba(255,255,255,0.65);
+            font-style: italic;
+            margin-bottom: 7px;
+        }
+
+        .cat-head-text .cat-desc {
+            font-size: 12px;
+            color: rgba(255,255,255,0.88);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        /* Icon circle */
+        .cat-icon-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.18);
+            border: 2px solid rgba(255,255,255,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Card body (white section) */
+        .cat-card-body {
+            background: white;
+            padding: 12px 16px 14px;
+        }
+
+        .cat-card.dharma  .cat-card-body { background: linear-gradient(180deg, #f0f2ff 0%, #e8ebff 100%); }
+        .cat-card.tapasya .cat-card-body { background: linear-gradient(180deg, #fff0f8 0%, #ffe4f0 100%); }
+        .cat-card.peace   .cat-card-body { background: linear-gradient(180deg, #f0fdfb 0%, #e2faf5 100%); }
+
+        .cat-progress-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .cat-progress-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+        }
+
+        .cat-task-count {
+            font-size: 12px;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .cat-progress-bar {
+            height: 6px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .cat-progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.6s ease;
+        }
+
+        .cat-card.dharma  .cat-progress-fill { background: linear-gradient(90deg, #4158D0, #7C3AED); }
+        .cat-card.tapasya .cat-progress-fill { background: linear-gradient(90deg, #C44B8A, #E64980); }
+        .cat-card.peace   .cat-progress-fill { background: linear-gradient(90deg, #0F9B8E, #38D9A9); }
+
+        /* Task items in card */
+        .cat-task-list { margin-bottom: 10px; }
+
+        .cat-task-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            cursor: pointer;
+        }
+
+        .cat-task-item:last-child { border-bottom: none; }
+
+        .cat-task-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .cat-card.dharma  .cat-task-dot { background: #5C4AC7; }
+        .cat-card.tapasya .cat-task-dot { background: #C44B8A; }
+        .cat-card.peace   .cat-task-dot { background: #0F9B8E; }
+
+        .cat-task-item-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #333;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cat-task-item-due {
+            font-size: 10px;
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        .cat-task-item-due.urgent { color: #e64444; font-weight: 700; }
+
+        .cat-empty {
+            text-align: center;
+            padding: 10px 0 6px;
+            color: #aaa;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .cat-empty small { display:block; font-size:11px; color:#bbb; }
+
+        /* Add task button in card */
+        .cat-add-btn {
+            width: 100%;
+            padding: 8px;
+            border: 2px dashed rgba(0,0,0,0.15);
+            border-radius: 10px;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .cat-card.dharma  .cat-add-btn { color: #5C4AC7; }
+        .cat-card.dharma  .cat-add-btn:hover { background:rgba(92,74,199,0.1); border-color:#5C4AC7; }
+        .cat-card.tapasya .cat-add-btn { color: #C44B8A; }
+        .cat-card.tapasya .cat-add-btn:hover { background:rgba(196,75,138,0.1); border-color:#C44B8A; }
+        .cat-card.peace   .cat-add-btn { color: #0F9B8E; }
+        .cat-card.peace   .cat-add-btn:hover { background:rgba(15,155,142,0.1); border-color:#0F9B8E; }
+
+        /* ── Add Task Modal ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(6px);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.hidden { display:none; }
+
+        .modal-card {
+            background: white;
+            border-radius: 22px;
+            padding: 28px 28px 22px;
+            width: 400px;
+            max-width: 92vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            animation: modalIn 0.25s ease-out;
+        }
+
+        @keyframes modalIn {
+            0%  { transform:scale(0.88) translateY(20px); opacity:0; }
+            100%{ transform:scale(1) translateY(0); opacity:1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 900;
+            color: #222;
+        }
+
+        .modal-close {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #f0f0f0;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover { background: #e0e0e0; }
+
+        .modal-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            outline: none;
+            transition: border-color 0.25s;
+            font-family: inherit;
+            margin-bottom: 16px;
+        }
+
+        .modal-input:focus { border-color: #5C4AC7; }
+
+        /* Modal category selector */
+        .modal-cats {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .modal-cat {
+            flex: 1;
+            padding: 10px 6px 8px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.22s;
+            background: #f6f6f6;
+        }
+
+        .modal-cat .mc-icon { font-size: 22px; display:block; margin-bottom: 3px; }
+        .modal-cat .mc-name { font-size: 12px; font-weight: 800; color: #555; display:block; }
+
+        .modal-cat.dharma.active  { background:#ede9ff; border-color:#5C4AC7; }
+        .modal-cat.dharma.active .mc-name  { color:#5C4AC7; }
+        .modal-cat.tapasya.active { background:#ffe9f4; border-color:#C44B8A; }
+        .modal-cat.tapasya.active .mc-name { color:#C44B8A; }
+        .modal-cat.peace.active   { background:#e2faf5; border-color:#0F9B8E; }
+        .modal-cat.peace.active .mc-name   { color:#0F9B8E; }
+
+        .modal-submit {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.22s;
+            font-family: inherit;
+            margin-top: 4px;
+        }
+
+        .modal-submit.dharma  { background:linear-gradient(135deg,#4158D0,#7C3AED); box-shadow:0 4px 16px rgba(92,74,199,0.4); }
+        .modal-submit.tapasya { background:linear-gradient(135deg,#9C36B5,#E64980); box-shadow:0 4px 16px rgba(196,75,138,0.4); }
+        .modal-submit.peace   { background:linear-gradient(135deg,#0F9B8E,#38D9A9); box-shadow:0 4px 16px rgba(56,217,169,0.4); }
+        .modal-submit:hover { transform:translateY(-2px); filter:brightness(1.1); }
+
+        /* ── Tank ── */
+        .tank {
+            flex:1; position:relative; overflow:hidden;
+            cursor: crosshair;
+            background: linear-gradient(180deg,
+                #23c1ff 0%,
+                #18a9ef 25%,
+                #1192da 50%,
+                #097bc2 75%,
+                #0260a4 100%
+            );
+        }
+
+        /* Bright surface shimmer */
+        .water-top {
+            position:absolute; top:0; left:0; right:0;
+            height:100px;
+            background:linear-gradient(180deg,
+                rgba(255,255,255,0.95) 0%,
+                rgba(230,252,255,0.70) 25%,
+                rgba(190,244,255,0.35) 60%,
+                transparent 100%
+            );
+            pointer-events:none; z-index:5;
+        }
+
+        /* Nemo-style animated light caustics on ocean floor */
+        .caustic {
+            position:absolute; border-radius:50%;
+            background:radial-gradient(ellipse, rgba(255,255,255,0.18) 0%, transparent 70%);
+            pointer-events:none; z-index:2;
+            animation:causticAnim ease-in-out infinite alternate;
+        }
+        @keyframes causticAnim {
+            0%  { transform:scale(1) rotate(0deg);   opacity:0.4; }
+            100%{ transform:scale(1.5) rotate(30deg);opacity:0.1; }
+        }
+
+        .ray {
+            position:absolute; top:0;
+            transform-origin:top center;
+            pointer-events:none;
+            background:linear-gradient(180deg,
+                rgba(255,255,255,0.30) 0%,
+                rgba(255,255,255,0.12) 40%,
+                rgba(255,255,255,0.04) 75%,
+                transparent 100%
+            );
+            clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+            animation:rayWave 7s ease-in-out infinite;
+            z-index:1;
+        }
+
+        @keyframes rayWave {
+            0%,100%{ opacity:0.7; transform:skewX(-4deg) scaleX(1);   }
+            50%    { opacity:1.0; transform:skewX(4deg)  scaleX(1.4); }
+        }
+
+        .bubble {
+            position:absolute; border-radius:50%;
+            background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.65),rgba(180,240,255,0.08));
+            border:1.5px solid rgba(255,255,255,0.45);
+            bottom:-30px; animation:riseUp linear infinite;
+            pointer-events:none; z-index:3;
+        }
+
+        @keyframes riseUp {
+            0%  { transform:translateY(0) translateX(0) scale(1);    opacity:0.8; }
+            50% { transform:translateY(-50vh) translateX(8px); }
+            80% { opacity:0.35; }
+            100%{ transform:translateY(-110vh) translateX(-5px) scale(0.3); opacity:0; }
+        }
+
+        .seaweed {
+            position:absolute; bottom:0;
+            transform-origin:bottom center;
+            pointer-events:none;
+            animation:sway ease-in-out infinite;
+            z-index:4;
+        }
+
+        @keyframes sway {
+            0%,100%{ transform:rotate(-16deg) scaleY(1); }
+            50%    { transform:rotate(16deg)  scaleY(1.04); }
+        }
+
+        .coral { position:absolute; bottom:0; pointer-events:none; z-index:6; }
+
+        /* Cartoon style bright sand floor */
+        .sand {
+            position:absolute; bottom:0; left:0; right:0;
+            height:70px;
+            background:linear-gradient(to top,
+                #175d9e 0%,
+                #2f7dbd 40%,
+                #4194d2 70%,
+                #4aa6e5 100%
+            );
+            border-top: 3px solid #66c4ff;
+            border-radius: 50% 50% 0 0 / 15px 15px 0 0;
+            pointer-events:none; z-index:3;
+        }
+        /* Dappled light on sand */
+        .sand::before {
+            content:''; position:absolute; inset:0;
+            background: radial-gradient(circle 20px at 15% 50%, rgba(255,255,255,0.1) 100%, transparent 100%),
+                radial-gradient(circle 30px at 45% 40%, rgba(255,255,255,0.08) 100%, transparent 100%),
+                radial-gradient(circle 25px at 75% 60%, rgba(255,255,255,0.12) 100%, transparent 100%),
+                radial-gradient(circle 15px at 90% 45%, rgba(255,255,255,0.09) 100%, transparent 100%);
+        }
+
+        /* ── Bow ── */
+        #bow {
+            position:absolute; z-index:30; pointer-events:none;
+            transform-origin:center center;
+            transition:transform 0.05s linear;
+            filter:drop-shadow(2px 3px 5px rgba(0,0,0,0.6));
+        }
+
+        #bow.fired { animation:bowFire 0.15s ease-out; }
+
+        @keyframes bowFire {
+            0%  { filter:drop-shadow(0 0 14px #FFD700) brightness(1.6); }
+            100%{ filter:drop-shadow(2px 3px 5px rgba(0,0,0,0.6)); }
+        }
+
+        /* ── Arrow ── */
+        .arrow-proj { position:absolute; pointer-events:none; z-index:60; transform-origin:left center; }
+
+        .arrow-trail {
+            position:absolute; pointer-events:none; z-index:55;
+            border-radius:50%; background:rgba(255,220,100,0.4);
+            animation:trailFade 0.3s ease-out forwards;
+        }
+
+        @keyframes trailFade { 0%{opacity:0.55;} 100%{opacity:0;transform:scale(0.2);} }
+
+        .spark {
+            position:absolute; pointer-events:none; z-index:70;
+            width:6px; height:6px; border-radius:50%; background:#FFD700;
+            animation:sparkFly 0.55s ease-out forwards;
+        }
+
+        @keyframes sparkFly {
+            0%  { opacity:1; transform:translate(0,0) scale(1); }
+            100%{ opacity:0; transform:translate(var(--sx),var(--sy)) scale(0); }
+        }
+
+        /* ── Fish ── */
+        .fish {
+            position:absolute; display:flex; flex-direction:column;
+            align-items:center; user-select:none; z-index:10;
+            pointer-events:auto; cursor:crosshair;
+        }
+
+        /* Category badge — portrait circle above the fish name */
+        .fish-cat-badge {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.95);
+            overflow: hidden;
+            margin-bottom: 4px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.7), 0 0 0 2px rgba(0,0,0,0.25);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fish-cat-badge svg { display:block; width:100%; height:100%; }
+
+        /* Task name — shown on TOP of the fish */
+        .fish-label {
+            font-size:14px; font-weight:900; color:#fff;
+            -webkit-text-stroke: 1px rgba(0,0,0,0.7);
+            text-shadow: 1px 2px 0 rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 3px 8px;
+            margin-bottom: 5px;
+            max-width: 140px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* White-outline sticker look — exactly like the reference game */
+        .fish-visual {
+            position:relative;
+            filter: drop-shadow(0 0 2px rgba(0,0,0,0.5))
+                    drop-shadow(2px 4px 6px rgba(0,0,0,0.35));
+        }
+
+        /* Score — shown BELOW the fish, big cartoon bold like the reference game */
+        .fish-score-badge {
+            font-size: 26px; font-weight: 900; line-height: 1;
+            margin-top: 4px;
+            color: #ffffff;
+            -webkit-text-stroke: 1.5px #000;
+            text-shadow: 2px 3px 0 #000, 0 4px 8px rgba(0,0,0,0.6);
+            letter-spacing: 0.5px;
+        }
+
+        .fish[data-cat="dharma"]  .fish-score-badge { color:#FFDD44; }
+        .fish[data-cat="tapasya"] .fish-score-badge { color:#FF88FF; -webkit-text-stroke: 1.5px #606; text-shadow: 2px 3px 0 #606; }
+        .fish[data-cat="peace"]   .fish-score-badge { color:#44EEFF; -webkit-text-stroke: 1.5px #046; text-shadow: 2px 3px 0 #046; }
+
+        .fish-stars  { display:flex; gap:2px; margin-top:3px; }
+
+        .star { font-size:12px; line-height:1; transition:opacity 0.6s, filter 0.6s; }
+        .star.lit { opacity:1;   filter:drop-shadow(0 0 5px #FFD700); }
+        .star.dim { opacity:0.2; filter:grayscale(1); }
+
+        .fish-timer {
+            font-size:10px; font-weight:700; color:rgba(255,255,255,0.85);
+            background:rgba(0,0,0,0.6); padding:2px 7px; border-radius:8px; margin-top:3px;
+        }
+
+        .fish.expired .fish-visual svg { filter:grayscale(0.6) sepia(0.4) brightness(0.75); }
+
+        @keyframes fishShot {
+            0%  { transform:scale(1) rotate(0deg);    opacity:1; }
+            25% { transform:scale(1.7) rotate(18deg); opacity:0.9; }
+            65% { transform:scale(0.4) rotate(200deg);opacity:0.4; }
+            100%{ transform:scale(0) rotate(360deg);  opacity:0; }
+        }
+
+        .fish.shooting { animation:fishShot 0.65s ease-in forwards; }
+
+        /* ── Explosion ── */
+        .explosion { position:absolute; pointer-events:none; z-index:300; text-align:center; }
+
+        @keyframes bangAnim {
+            0%  { transform:scale(0.3) translateY(0);     opacity:1; }
+            45% { transform:scale(1.4) translateY(-24px); opacity:1; }
+            100%{ transform:scale(1.2) translateY(-85px); opacity:0; }
+        }
+
+        .bang-text {
+            font-size:30px; font-weight:900; color:#FFD700;
+            text-shadow:0 0 22px #ff8c00,0 0 48px #ff4500;
+            animation:bangAnim 1.4s ease-out forwards; white-space:nowrap;
+        }
+
+        @keyframes starsUpAnim {
+            0%  { transform:translateY(0);     opacity:0; }
+            15% { opacity:1; }
+            100%{ transform:translateY(-62px); opacity:0; }
+        }
+
+        .stars-anim {
+            font-size:22px; font-weight:900; opacity:0; white-space:nowrap;
+            color:white; text-shadow:0 0 10px rgba(0,0,0,0.9);
+            animation:starsUpAnim 1.4s ease-out 0.2s forwards;
+        }
+
+        .ripple {
+            position:absolute; border-radius:50%;
+            border:3px solid rgba(255,215,0,0.9);
+            width:0; height:0;
+            animation:rippleOut 0.6s ease-out forwards;
+            pointer-events:none; z-index:200;
+        }
+
+        @keyframes rippleOut {
+            0%  { width:0;     height:0;    opacity:1; transform:translate(-50%,-50%); }
+            100%{ width:100px; height:100px;opacity:0; transform:translate(-50%,-50%); }
+        }
+
+        .tank-hint {
+            position:absolute; inset:0;
+            display:flex; flex-direction:column;
+            align-items:center; justify-content:center;
+            gap:10px; pointer-events:none;
+            color:rgba(255,255,255,0.22); font-size:14px; font-weight:700; z-index:5;
+        }
+
+        .tank-hint.hidden { display:none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🏹 FishBaby Tasks</div>
+    <div class="header-center">
+        <button class="btn-add-new" onclick="openModal(null)">+ Add New Task</button>
+    </div>
+    <div class="scoreboard">
+        <div class="score-chip" id="starsChip">⭐ 0 stars</div>
+        <div class="score-chip" id="scoreChip">🎯 Score: 0</div>
+    </div>
+</header>
+
+<div class="main">
+
+    <!-- ── Left Panel: 3 Category Cards ── -->
+    <div class="left-panel">
+
+        <!-- Dharma Card -->
+        <div class="cat-card dharma">
+            <div class="cat-card-head">
+                <div class="cat-head-text">
+                    <h3>Dharma</h3>
+                    <div class="cat-sub">Duty &amp; Responsibility</div>
+                    <div class="cat-path">Path of Krishna</div>
+                    <p class="cat-desc">Tasks you do because they are needed</p>
+                </div>
+                <div class="cat-icon-circle">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 3 C14 3 8 10 8 16 C8 19.3 10.7 22 14 22 C17.3 22 20 19.3 20 16 C20 10 14 3 14 3Z" fill="white" opacity="0.9"/>
+                        <path d="M14 10 C14 10 11 14 11 17 C11 18.7 12.3 20 14 20 C15.7 20 17 18.7 17 17 C17 14 14 10 14 10Z" fill="rgba(255,200,50,0.8)"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="cat-card-body">
+                <div class="cat-progress-row">
+                    <span class="cat-progress-label">Progress</span>
+                    <span class="cat-task-count" id="count-dharma">0 tasks</span>
+                </div>
+                <div class="cat-progress-bar">
+                    <div class="cat-progress-fill" id="prog-dharma" style="width:0%"></div>
+                </div>
+                <div class="cat-task-list" id="list-dharma">
+                    <div class="cat-empty">No tasks yet<br><small>Add a task to begin your journey</small></div>
+                </div>
+                <button class="cat-add-btn" onclick="openModal('dharma')">+ Add Dharma Task</button>
+            </div>
+        </div>
+
+        <!-- Tapasya Card -->
+        <div class="cat-card tapasya">
+            <div class="cat-card-head">
+                <div class="cat-head-text">
+                    <h3>Tapasya</h3>
+                    <div class="cat-sub">Self-Improvement</div>
+                    <div class="cat-path">Path of Parvati</div>
+                    <p class="cat-desc">Tasks for learning and growth</p>
+                </div>
+                <div class="cat-icon-circle">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 4 L15.5 11 L22 11 L16.8 15.3 L18.8 22 L14 18 L9.2 22 L11.2 15.3 L6 11 L12.5 11 Z" fill="white" opacity="0.95"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="cat-card-body">
+                <div class="cat-progress-row">
+                    <span class="cat-progress-label">Progress</span>
+                    <span class="cat-task-count" id="count-tapasya">0 tasks</span>
+                </div>
+                <div class="cat-progress-bar">
+                    <div class="cat-progress-fill" id="prog-tapasya" style="width:0%"></div>
+                </div>
+                <div class="cat-task-list" id="list-tapasya">
+                    <div class="cat-empty">No tasks yet<br><small>Add a task to begin your journey</small></div>
+                </div>
+                <button class="cat-add-btn" onclick="openModal('tapasya')">+ Add Tapasya Task</button>
+            </div>
+        </div>
+
+        <!-- Mental Peace Card -->
+        <div class="cat-card peace">
+            <div class="cat-card-head">
+                <div class="cat-head-text">
+                    <h3>Mental Peace</h3>
+                    <div class="cat-sub">Self-Care &amp; Balance</div>
+                    <div class="cat-path">Path of Buddha</div>
+                    <p class="cat-desc">Tasks for work-life harmony</p>
+                </div>
+                <div class="cat-icon-circle">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="14" cy="14" r="4" fill="white" opacity="0.95"/>
+                        <path d="M14 6 C11 6 8.5 8.5 8.5 14 C8.5 8.5 6 11 6 14 C6 11 8.5 14 8.5 19.5 C8.5 14 11 22 14 22 C17 22 19.5 14 19.5 19.5 C19.5 14 22 11 22 14 C22 11 19.5 8.5 19.5 14 C19.5 8.5 17 6 14 6Z" fill="white" opacity="0.7"/>
+                        <circle cx="14" cy="14" r="3" fill="rgba(56,217,169,0.6)"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="cat-card-body">
+                <div class="cat-progress-row">
+                    <span class="cat-progress-label">Progress</span>
+                    <span class="cat-task-count" id="count-peace">0 tasks</span>
+                </div>
+                <div class="cat-progress-bar">
+                    <div class="cat-progress-fill" id="prog-peace" style="width:0%"></div>
+                </div>
+                <div class="cat-task-list" id="list-peace">
+                    <div class="cat-empty">No tasks yet<br><small>Add a task to begin your journey</small></div>
+                </div>
+                <button class="cat-add-btn" onclick="openModal('peace')">+ Add Peace Task</button>
+            </div>
+        </div>
+
+        <button style="padding:7px;background:rgba(255,80,80,0.1);border:1.5px solid rgba(255,80,80,0.25);border-radius:9px;color:rgba(255,120,120,0.65);font-size:11px;cursor:pointer;font-weight:700;font-family:inherit;" onclick="resetAll()">🗑 Reset Everything</button>
+    </div>
+
+    <!-- ── Fish Tank ── -->
+    <div class="tank" id="tank">
+        <div class="water-top"></div>
+        <div class="sand"></div>
+        <div class="tank-hint" id="tankHint">
+            <div style="font-size:55px">🐠</div>
+            <div>Add tasks to spawn fish!</div>
+            <div style="font-size:12px;margin-top:5px">🏹 Click a fish to shoot it &amp; complete!</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Add Task Modal ── -->
+<div class="modal-overlay hidden" id="addModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>+ Add New Task</h2>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+
+        <label class="modal-label">Task Name</label>
+        <input class="modal-input" type="text" id="modalTaskName" placeholder="What do you want to do?" />
+
+        <label class="modal-label">Choose Your Path</label>
+        <div class="modal-cats">
+            <div class="modal-cat dharma active" data-cat="dharma" onclick="selectModalCat('dharma')">
+                <span class="mc-icon">🔥</span>
+                <span class="mc-name">Dharma</span>
+            </div>
+            <div class="modal-cat tapasya" data-cat="tapasya" onclick="selectModalCat('tapasya')">
+                <span class="mc-icon">⭐</span>
+                <span class="mc-name">Tapasya</span>
+            </div>
+            <div class="modal-cat peace" data-cat="peace" onclick="selectModalCat('peace')">
+                <span class="mc-icon">🌸</span>
+                <span class="mc-name">Peace</span>
+            </div>
+        </div>
+
+        <label class="modal-label">Due Date</label>
+        <input class="modal-input" type="date" id="modalTaskDue" style="margin-bottom:20px" />
+
+        <button class="modal-submit dharma" id="modalSubmit" onclick="addTask()">🔥 Spawn Dharma Fish!</button>
+    </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+//  Config
+// ─────────────────────────────────────────────────────────
+const CATS = {
+    dharma:  { label:'Dharma',       icon:'🔥', emoji:'🔱', btnText:'Spawn Dharma Fish!',  daysDefault:0  },
+    tapasya: { label:'Tapasya',      icon:'⭐', emoji:'🪷', btnText:'Spawn Tapasya Fish!', daysDefault:7  },
+    peace:   { label:'Mental Peace', icon:'🌸', emoji:'☸️', btnText:'Spawn Peace Fish!',   daysDefault:30 },
+};
+
+const CAT_FISH = {
+    dharma:  ['clown','tiger_stripe','orange_small','red_puffer'],
+    tapasya: ['pink_angel','golden_round','emperor_dark','blue_bubble'],
+    peace:   ['green_chubby','striped_angel','nature_teal','whale'],
+};
+
+// ─────────────────────────────────────────────────────────
+//  State
+// ─────────────────────────────────────────────────────────
+let tasks       = JSON.parse(localStorage.getItem('fb_tasks') || '[]');
+let score       = parseInt(localStorage.getItem('fb_score')  || '0');
+let totalStars  = parseInt(localStorage.getItem('fb_stars')  || '0');
+let modalCat    = 'dharma';
+const meta      = {};
+const BOW       = { x:0, y:0, el:null };
+
+// ─────────────────────────────────────────────────────────
+//  Fish SVGs
+// ─────────────────────────────────────────────────────────
+function makeFish(uid, shape, size) {
+    const s = size / 40;
+    const base = (path, c1, c2, f1, eyeX, eyeY, mw) => `<svg viewBox="0 0 120 100" width="${120*s}" height="${100*s}" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="g${uid}" cx="40%" cy="30%" r="60%"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient></defs>
+<!-- top fin -->
+<path d="M45,30 C45,10 65,0 80,20 Z" fill="${f1}" stroke="#111" stroke-width="2"/>
+<!-- bottom fin -->
+<path d="M45,70 C45,90 65,100 80,80 Z" fill="${f1}" stroke="#111" stroke-width="2"/>
+<!-- tail -->
+<path d="M30,50 L5,15 L15,50 L5,85 Z" fill="${f1}" stroke="#111" stroke-width="2"/>
+<!-- body -->
+<path d="${path}" fill="url(#g${uid})" stroke="#111" stroke-width="2.5"/>
+<!-- stripes/spots for detail -->
+<circle cx="50" cy="40" r="5" fill="#fff" opacity="0.3"/>
+<circle cx="65" cy="65" r="7" fill="#fff" opacity="0.2"/>
+<!-- big eye (cartoon style) -->
+<circle cx="${eyeX}" cy="${eyeY}" r="16" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="${eyeX+5}" cy="${eyeY}" r="8" fill="#000"/><circle cx="${eyeX+7}" cy="${eyeY-4}" r="3" fill="#fff"/>
+<!-- cartoon sharp teeth mouth -->
+<path d="M${eyeX-12},${eyeY+24} Q${eyeX+15},${eyeY+48} ${eyeX+mw},${eyeY+25} Q${eyeX+15},${eyeY+35} ${eyeX-12},${eyeY+24} Z" fill="#fff" stroke="#111" stroke-width="2"/>
+<!-- angry eyebrow overlay (optional extra flair) -->
+<path d="M${eyeX-10},${eyeY-12} L${eyeX+12},${eyeY-18}" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+
+    const pRound = "M25,50 C25,5 110,5 110,50 C110,95 25,95 25,50 Z";
+    const pAngler = "M25,50 C25,20 80,-5 115,55 C95,100 25,95 25,50 Z";
+    const pSpiky = "M25,50 L40,15 L55,25 L75,10 L90,30 L110,50 L95,75 L80,65 L60,95 L40,75 Z";
+    
+    const drawRound = (c1, c2, f1) => base(pRound, c1, c2, f1, 80, 40, 26);
+    const drawAngler = (c1, c2, f1) => base(pAngler, c1, c2, f1, 75, 45, 32);
+    const drawSpiky = (c1, c2, f1) => base(pSpiky, c1, c2, f1, 72, 40, 24);
+
+    const shapes = {
+        clown: () => drawRound('#ffb347', '#ff7b00', '#cc4400'),
+        tiger_stripe: () => drawAngler('#ffd700', '#e09900', '#aa5500'),
+        orange_small: () => drawSpiky('#ffcc55', '#ea5514', '#992200'),
+        red_puffer: () => drawRound('#ff6666', '#d62d20', '#880000'),
+        
+        pink_angel: () => drawAngler('#ffbbee', '#ff22aa', '#cc0077'),
+        golden_round: () => drawRound('#ffee88', '#eebb00', '#cc8800'),
+        emperor_dark: () => drawSpiky('#5577ff', '#3344dd', '#001155'),
+        blue_bubble: () => drawRound('#88ccff', '#0077ee', '#0044aa'),
+        
+        green_chubby: () => drawRound('#bbff55', '#55aa00', '#226600'),
+        striped_angel: () => drawAngler('#d4ff66', '#88bb00', '#446600'),
+        nature_teal: () => drawSpiky('#55ffee', '#009966', '#005533'),
+        whale: () => drawRound('#99ddff', '#0055bb', '#002277')
+    };
+    return shapes[shape] ? shapes[shape](s) : shapes.clown(s);
+}
+
+// ─────────────────────────────────────────────────────────
+//  Category Portrait SVGs (shown on each fish)
+// ─────────────────────────────────────────────────────────
+const CAT_PORTRAITS = {
+    dharma: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dhbg" cx="50%" cy="60%" r="70%">
+      <stop offset="0%" stop-color="#FFD030"/><stop offset="100%" stop-color="#FF8800"/>
+    </radialGradient>
+  </defs>
+  <rect width="60" height="60" fill="url(#dhbg)"/>
+  <!-- sky glow -->
+  <ellipse cx="30" cy="14" rx="24" ry="14" fill="#FFEE88" opacity="0.45"/>
+  <!-- body/robe blue -->
+  <ellipse cx="30" cy="52" rx="18" ry="14" fill="#FFD700" opacity="0.9"/>
+  <!-- torso blue-skin -->
+  <ellipse cx="30" cy="38" rx="11" ry="14" fill="#7EC8E3"/>
+  <!-- head blue skin -->
+  <circle cx="30" cy="22" r="10" fill="#7EC8E3" stroke="#5AAAC0" stroke-width="1"/>
+  <!-- crown -->
+  <path d="M22,16 L24,8 L28,14 L30,6 L32,14 L36,8 L38,16Z" fill="#FFD700" stroke="#CC8800" stroke-width="0.8"/>
+  <circle cx="30" cy="8" r="2.5" fill="#FF4444"/>
+  <!-- eyes -->
+  <ellipse cx="27" cy="22" rx="2" ry="2.5" fill="#1a1a2e"/>
+  <ellipse cx="33" cy="22" rx="2" ry="2.5" fill="#1a1a2e"/>
+  <circle cx="27.8" cy="21.2" r="0.8" fill="white"/>
+  <circle cx="33.8" cy="21.2" r="0.8" fill="white"/>
+  <!-- tilak -->
+  <ellipse cx="30" cy="18.5" rx="1.2" ry="1.8" fill="#FF4444"/>
+  <!-- garland -->
+  <path d="M22,32 Q30,36 38,32" stroke="white" stroke-width="1.5" fill="none" opacity="0.9"/>
+  <!-- chariot hint at bottom -->
+  <rect x="8" y="54" width="44" height="6" rx="2" fill="#CC8800" opacity="0.7"/>
+  <circle cx="14" cy="59" r="4" fill="#AA6600" stroke="#884400" stroke-width="1"/>
+  <circle cx="46" cy="59" r="4" fill="#AA6600" stroke="#884400" stroke-width="1"/>
+</svg>`,
+
+    tapasya: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="tpbg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#FFEEAA"/><stop offset="60%" stop-color="#EE9933"/><stop offset="100%" stop-color="#553300"/>
+    </radialGradient>
+    <radialGradient id="tpglow" cx="50%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/><stop offset="100%" stop-color="#FFAA00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="60" height="60" fill="#1A0A00"/>
+  <!-- mystical glow background -->
+  <ellipse cx="30" cy="22" rx="26" ry="22" fill="url(#tpbg)" opacity="0.7"/>
+  <ellipse cx="30" cy="18" rx="18" ry="16" fill="url(#tpglow)"/>
+  <!-- divine light rays -->
+  <line x1="30" y1="2" x2="30" y2="16" stroke="#FFDD88" stroke-width="2" opacity="0.9"/>
+  <line x1="22" y1="4" x2="26" y2="14" stroke="#FFDD88" stroke-width="1.5" opacity="0.7"/>
+  <line x1="38" y1="4" x2="34" y2="14" stroke="#FFDD88" stroke-width="1.5" opacity="0.7"/>
+  <line x1="16" y1="8" x2="22" y2="16" stroke="#FFCC66" stroke-width="1" opacity="0.6"/>
+  <line x1="44" y1="8" x2="38" y2="16" stroke="#FFCC66" stroke-width="1" opacity="0.6"/>
+  <!-- sitting pose body (white saree) -->
+  <ellipse cx="30" cy="52" rx="22" ry="12" fill="rgba(255,255,240,0.9)"/>
+  <ellipse cx="30" cy="44" rx="12" ry="14" fill="rgba(255,255,245,0.95)"/>
+  <!-- arms in meditation -->
+  <ellipse cx="18" cy="50" rx="6" ry="4" fill="rgba(255,245,230,0.9)" transform="rotate(20,18,50)"/>
+  <ellipse cx="42" cy="50" rx="6" ry="4" fill="rgba(255,245,230,0.9)" transform="rotate(-20,42,50)"/>
+  <!-- head / face -->
+  <circle cx="30" cy="30" r="10" fill="#D4A878" stroke="#B8925A" stroke-width="1"/>
+  <!-- hair bun -->
+  <ellipse cx="30" cy="20" rx="8" ry="5" fill="#1A0A00"/>
+  <ellipse cx="30" cy="18" rx="4" ry="3" fill="#2A1200"/>
+  <!-- closed eyes (meditating) -->
+  <path d="M25.5,30 Q27,28.5 28.5,30" stroke="#1A0A00" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M31.5,30 Q33,28.5 34.5,30" stroke="#1A0A00" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <!-- bindi -->
+  <circle cx="30" cy="27" r="1.5" fill="#FF2222"/>
+  <!-- jewelry glow -->
+  <path d="M24,36 Q30,38 36,36" stroke="#FFD700" stroke-width="1.5" fill="none" opacity="0.9"/>
+  <!-- sparkles -->
+  <circle cx="10" cy="30" r="1.5" fill="#FFDD88" opacity="0.8"/>
+  <circle cx="50" cy="28" r="1.5" fill="#FFDD88" opacity="0.8"/>
+  <circle cx="8"  cy="45" r="1"   fill="#FFCC44" opacity="0.6"/>
+  <circle cx="52" cy="42" r="1"   fill="#FFCC44" opacity="0.6"/>
+</svg>`,
+
+    peace: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pcbg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF9966"/><stop offset="45%" stop-color="#CC6699"/><stop offset="100%" stop-color="#334477"/>
+    </linearGradient>
+    <linearGradient id="sungrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFEE88"/><stop offset="100%" stop-color="#FF8833"/>
+    </linearGradient>
+  </defs>
+  <!-- sky gradient -->
+  <rect width="60" height="60" fill="url(#pcbg)"/>
+  <!-- city silhouette -->
+  <rect x="0"  y="48" width="5"  height="12" fill="#223355" opacity="0.85"/>
+  <rect x="4"  y="44" width="4"  height="16" fill="#223355" opacity="0.85"/>
+  <rect x="8"  y="50" width="3"  height="10" fill="#223355" opacity="0.8"/>
+  <rect x="46" y="46" width="4"  height="14" fill="#223355" opacity="0.85"/>
+  <rect x="50" y="42" width="5"  height="18" fill="#223355" opacity="0.85"/>
+  <rect x="55" y="48" width="5"  height="12" fill="#223355" opacity="0.8"/>
+  <!-- sun -->
+  <circle cx="30" cy="44" r="10" fill="#FFDD66" opacity="0.85"/>
+  <!-- floor/rooftop -->
+  <rect x="0" y="54" width="60" height="6" fill="#334466" opacity="0.9"/>
+  <!-- sitting figure (back view, hoodie) -->
+  <!-- legs crossed -->
+  <ellipse cx="30" cy="54" rx="14" ry="5" fill="#1A1A2E"/>
+  <!-- hoodie body -->
+  <ellipse cx="30" cy="44" rx="11" ry="12" fill="#E8E8F0"/>
+  <!-- hood/head silhouette -->
+  <circle cx="30" cy="32" r="9" fill="#1A1A2E"/>
+  <!-- hair bun -->
+  <ellipse cx="30" cy="24" rx="4" ry="3" fill="#1A1A2E"/>
+  <circle cx="30" cy="22" r="3" fill="#2A2A3E"/>
+  <!-- ponytail flowing right -->
+  <path d="M34,26 Q46,30 44,38" stroke="#1A1A2E" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- hoodie arms out in mudra -->
+  <path d="M19,48 Q14,52 16,56" stroke="#E8E8F0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M41,48 Q46,52 44,56" stroke="#E8E8F0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- mudra hands glow -->
+  <circle cx="16" cy="56" r="3" fill="#FFCC88" opacity="0.9"/>
+  <circle cx="44" cy="56" r="3" fill="#FFCC88" opacity="0.9"/>
+  <!-- light aura behind figure -->
+  <ellipse cx="30" cy="40" rx="16" ry="18" fill="rgba(255,200,100,0.12)"/>
+</svg>`
+};
+
+// ─────────────────────────────────────────────────────────
+//  Arrow & Bow SVGs
+// ─────────────────────────────────────────────────────────
+const ARROW_SVG = `<svg viewBox="-14 -14 200 28" width="190" height="28" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wd" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#D4943A"/><stop offset="28%" stop-color="#A0621F"/><stop offset="55%" stop-color="#7B4412"/><stop offset="80%" stop-color="#9A5C1E"/><stop offset="100%" stop-color="#C4842E"/></linearGradient>
+    <linearGradient id="mt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#E8E8E8"/><stop offset="40%" stop-color="#C0C0C0"/><stop offset="100%" stop-color="#888888"/></linearGradient>
+  </defs>
+  <rect x="-5" y="-5" width="148" height="10" rx="5" fill="url(#wd)"/>
+  <line x1="8" y1="-3" x2="60" y2="-3" stroke="#5C2E08" stroke-width="0.8" opacity="0.35"/>
+  <polygon points="140,-12 185,0 140,12" fill="url(#mt)"/>
+  <rect x="136" y="-6" width="8" height="12" rx="2" fill="#7A7A7A"/>
+  <polygon points="-13,-2 18,-16 14,-4" fill="#CC1111"/>
+  <polygon points="-13,2 18,16 14,4"  fill="#CC1111"/>
+  <rect x="-14" y="-4" width="10" height="8" rx="3" fill="#3A1800"/>
+</svg>`;
+
+const BOW_SVG = `<svg viewBox="-55 -65 130 130" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-40,-55 Q-70,0 -40,55" stroke="#6B3A1F" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <line x1="-40" y1="-55" x2="-40" y2="55" stroke="#DEB887" stroke-width="2.5"/>
+    <rect x="-45" y="-12" width="18" height="24" rx="5" fill="#5C2D0D" opacity="0.85"/>
+    <line x1="-40" y1="0" x2="55" y2="0" stroke="#8B4513" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="52,-5 70,0 52,5" fill="#B0B0B0"/>
+    <polygon points="-40,-8 -26,0 -40,8" fill="#CC3333" opacity="0.9"/>
+    <circle cx="-40" cy="0" r="4" fill="#4A2000"/>
+</svg>`;
+
+// ─────────────────────────────────────────────────────────
+//  Boot
+// ─────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+    updateScoreDisplay();
+    buildDecor();
+    initBow();
+    initBowMouse();
+    tasks.forEach(spawnFish);
+    renderCards();
+    updateHint();
+    startLoop();
+    setInterval(tickTimers, 30_000);
+    setInterval(growFish,   60_000);
+    setInterval(tickStars,  60_000);
+});
+
+document.getElementById('modalTaskName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+});
+
+// ─────────────────────────────────────────────────────────
+//  Modal
+// ─────────────────────────────────────────────────────────
+function openModal(cat) {
+    modalCat = cat || 'dharma';
+    selectModalCat(modalCat);
+    const d = new Date();
+    d.setDate(d.getDate() + CATS[modalCat].daysDefault);
+    document.getElementById('modalTaskDue').value = d.toISOString().split('T')[0];
+    document.getElementById('modalTaskDue').min   = new Date().toISOString().split('T')[0];
+    document.getElementById('addModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('modalTaskName').focus(), 80);
+}
+
+function closeModal() {
+    document.getElementById('addModal').classList.add('hidden');
+    document.getElementById('modalTaskName').value = '';
+}
+
+document.getElementById('addModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+function selectModalCat(cat) {
+    modalCat = cat;
+    document.querySelectorAll('.modal-cat').forEach(el =>
+        el.classList.toggle('active', el.dataset.cat === cat)
+    );
+    const cfg = CATS[cat];
+    const btn = document.getElementById('modalSubmit');
+    btn.textContent = cfg.icon + ' ' + cfg.btnText;
+    btn.className   = 'modal-submit ' + cat;
+    const d = new Date();
+    d.setDate(d.getDate() + cfg.daysDefault);
+    document.getElementById('modalTaskDue').value = d.toISOString().split('T')[0];
+}
+
+// ─────────────────────────────────────────────────────────
+//  Add task
+// ─────────────────────────────────────────────────────────
+function addTask() {
+    const nameEl = document.getElementById('modalTaskName');
+    const name   = nameEl.value.trim();
+    if (!name) {
+        nameEl.style.borderColor = '#ff4444';
+        setTimeout(() => nameEl.style.borderColor = '#e8e8e8', 900);
+        return;
+    }
+
+    const due   = document.getElementById('modalTaskDue').value;
+    const pool  = CAT_FISH[modalCat] || CAT_FISH.dharma;
+    const shape = pool[Math.floor(Math.random() * pool.length)];
+
+    const task = {
+        id:        Date.now().toString(),
+        name,
+        category:  modalCat,
+        fishShape: shape,
+        createdAt: Date.now(),
+        expiresAt: new Date(due + 'T23:59:59').getTime(),
+        baseScore: null,
+    };
+    task.baseScore = getBaseScore(task);
+
+    tasks.push(task);
+    save();
+    closeModal();
+    spawnFish(task);
+    renderCards();
+    updateHint();
+}
+
+// ─────────────────────────────────────────────────────────
+//  Fish size & score
+// ─────────────────────────────────────────────────────────
+function getSize(task) {
+    const hrs  = (Date.now() - task.createdAt) / 3_600_000;
+    return Math.min(36 + Math.floor(hrs * 7), 80);
+}
+
+function getBaseScore(task) {
+    if (!task.baseScore) {
+        const r = { dharma:[10,99], tapasya:[50,200], peace:[30,150] };
+        const [lo,hi] = r[task.category] || [10,99];
+        task.baseScore = lo + Math.floor(Math.random() * (hi-lo+1));
+    }
+    return task.baseScore;
+}
+
+function calcStars(task) {
+    const left = task.expiresAt - Date.now();
+    const total = task.expiresAt - task.createdAt;
+    if (left <= 0) return 0;
+    const pct = left / total;
+    if (pct > 0.8) return 5;
+    if (pct > 0.6) return 4;
+    if (pct > 0.4) return 3;
+    if (pct > 0.2) return 2;
+    return 1;
+}
+
+function starsHTML(n) {
+    return [1,2,3,4,5].map(i=>`<span class="star ${i<=n?'lit':'dim'}">⭐</span>`).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  Spawn fish
+// ─────────────────────────────────────────────────────────
+function spawnFish(task) {
+    const tank = document.getElementById('tank');
+    const tw = tank.clientWidth  || (window.innerWidth  - 370);
+    const th = tank.clientHeight || (window.innerHeight - 56);
+    const x  = 80  + Math.random() * (tw - 240);
+    const y  = 55  + Math.random() * (th - 200);
+    const vx = (Math.random()>.5?1:-1)*(.28+Math.random()*.5);
+    const vy = (Math.random()-.5)*.32;
+
+    const el = document.createElement('div');
+    el.className  = 'fish' + (isExpired(task) ? ' expired' : '');
+    el.id         = 'fish-' + task.id;
+    el.dataset.cat = task.category;
+    el.innerHTML = `
+        <div class="fish-cat-badge">${CAT_PORTRAITS[task.category] || CAT_PORTRAITS.dharma}</div>
+        <div class="fish-label">${escHtml(task.name)}</div>
+        <div class="fish-visual" id="vis-${task.id}">${makeFish(task.id, task.fishShape, getSize(task))}</div>
+        <div class="fish-score-badge">${getBaseScore(task)}</div>
+        <div class="fish-stars" id="stars-${task.id}">${starsHTML(calcStars(task))}</div>
+        <div class="fish-timer" id="tm-${task.id}"></div>
+    `;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.onclick = (e) => { e.stopPropagation(); clickFish(task.id); };
+    tank.appendChild(el);
+    meta[task.id] = { x, y, vx, vy, el, shooting:false };
+    refreshTimer(task);
+}
+
+// ─────────────────────────────────────────────────────────
+//  Animation loop
+// ─────────────────────────────────────────────────────────
+function startLoop() {
+    const tank = document.getElementById('tank');
+    (function loop() {
+        const tw = tank.clientWidth, th = tank.clientHeight;
+        tasks.forEach(task => {
+            const m = meta[task.id];
+            if (!m || m.shooting) return;
+            m.x += m.vx; m.y += m.vy;
+            const sz = getSize(task), fw=sz*3+30, fh=sz*2.5+55;
+            if (m.x<5)       { m.x=5;       m.vx= Math.abs(m.vx); }
+            if (m.x>tw-fw)   { m.x=tw-fw;   m.vx=-Math.abs(m.vx); }
+            if (m.y<5)       { m.y=5;        m.vy= Math.abs(m.vy); }
+            if (m.y>th-fh)   { m.y=th-fh;   m.vy=-Math.abs(m.vy); }
+            m.vx+=(Math.random()-.5)*.036; m.vy+=(Math.random()-.5)*.02;
+            const spd=Math.hypot(m.vx,m.vy);
+            if (spd>1.5){m.vx=m.vx/spd*1.5;m.vy=m.vy/spd*1.5;}
+            if (spd<.08){m.vx=(Math.random()-.5)*.5;m.vy=(Math.random()-.5)*.3;}
+            m.el.style.left=m.x+'px'; m.el.style.top=m.y+'px';
+            const vis=document.getElementById('vis-'+task.id);
+            if (vis) vis.style.transform=m.vx<0?'scaleX(-1)':'scaleX(1)';
+        });
+        requestAnimationFrame(loop);
+    })();
+}
+
+function growFish() {
+    tasks.forEach(t => {
+        const vis=document.getElementById('vis-'+t.id);
+        if (vis) vis.innerHTML=makeFish(t.id,t.fishShape,getSize(t));
+    });
+}
+
+function tickStars() {
+    tasks.forEach(t=>{
+        const el=document.getElementById('stars-'+t.id);
+        if(el)el.innerHTML=starsHTML(calcStars(t));
+    });
+}
+
+// ─────────────────────────────────────────────────────────
+//  Bow
+// ─────────────────────────────────────────────────────────
+function initBow() {
+    const tank=document.getElementById('tank');
+    const tw=tank.clientWidth||(window.innerWidth-370);
+    const th=tank.clientHeight||(window.innerHeight-56);
+    BOW.x=tw-55; BOW.y=th-110;
+    const bowEl=document.createElement('div');
+    bowEl.id='bow'; bowEl.innerHTML=BOW_SVG;
+    bowEl.style.left=BOW.x+'px'; bowEl.style.top=BOW.y+'px';
+    bowEl.style.transform='translate(-50%,-50%)';
+    tank.appendChild(bowEl); BOW.el=bowEl;
+}
+
+function initBowMouse() {
+    const tank=document.getElementById('tank');
+    tank.addEventListener('mousemove',e=>{
+        const rect=tank.getBoundingClientRect();
+        const angle=Math.atan2(e.clientY-rect.top-BOW.y,e.clientX-rect.left-BOW.x)*180/Math.PI;
+        if(BOW.el)BOW.el.style.transform=`translate(-50%,-50%) rotate(${angle}deg)`;
+    });
+}
+
+// ─────────────────────────────────────────────────────────
+//  Click fish → arrow
+// ─────────────────────────────────────────────────────────
+function clickFish(taskId) {
+    const task=tasks.find(t=>t.id===taskId);
+    if(!task)return;
+    const m=meta[taskId];
+    if(!m||m.shooting)return;
+    const tank=document.getElementById('tank');
+    const tankRect=tank.getBoundingClientRect();
+    const fishRect=m.el.getBoundingClientRect();
+    const tx=fishRect.left-tankRect.left+fishRect.width/2;
+    const ty=fishRect.top-tankRect.top+fishRect.height/2;
+    const angle=Math.atan2(ty-BOW.y,tx-BOW.x)*180/Math.PI;
+    if(BOW.el)BOW.el.style.transform=`translate(-50%,-50%) rotate(${angle}deg)`;
+    fireArrow(tx,ty,taskId);
+}
+
+function fireArrow(tx,ty,taskId) {
+    const tank=document.getElementById('tank');
+    const angle=Math.atan2(ty-BOW.y,tx-BOW.x);
+    const speed=22;
+    if(BOW.el){BOW.el.classList.remove('fired');void BOW.el.offsetWidth;BOW.el.classList.add('fired');}
+    const arrowEl=document.createElement('div');
+    arrowEl.className='arrow-proj'; arrowEl.innerHTML=ARROW_SVG;
+    arrowEl.style.left=BOW.x+'px'; arrowEl.style.top=BOW.y+'px';
+    arrowEl.style.transform=`translate(-10px,-14px) rotate(${angle}rad)`;
+    tank.appendChild(arrowEl);
+    let ax=BOW.x,ay=BOW.y;
+    const vx=Math.cos(angle)*speed,vy=Math.sin(angle)*speed;
+    const tw=tank.clientWidth,th=tank.clientHeight;
+    (function step(){
+        ax+=vx;ay+=vy;
+        arrowEl.style.left=ax+'px';arrowEl.style.top=ay+'px';
+        addTrail(ax,ay);
+        if(ax<-40||ax>tw+40||ay<-40||ay>th+40){arrowEl.remove();return;}
+        if(Math.hypot(ax-tx,ay-ty)<35){addSparks(ax,ay);setTimeout(()=>arrowEl.remove(),160);shootFish(taskId);return;}
+        requestAnimationFrame(step);
+    })();
+}
+
+// ─────────────────────────────────────────────────────────
+//  Shoot = complete
+// ─────────────────────────────────────────────────────────
+function shootFish(taskId) {
+    const task=tasks.find(t=>t.id===taskId);
+    if(!task)return;
+    const m=meta[taskId];
+    if(!m||m.shooting)return;
+    m.shooting=true; m.el.classList.add('shooting');
+    const stars=calcStars(task);
+    const pts=(stars||1)*getBaseScore(task);
+    addRipple(m.x+getSize(task)*1.5, m.y+getSize(task)*1.2);
+    showExplosion(m.x,m.y,stars,pts);
+    score+=pts; totalStars+=Math.max(stars,1);
+    updateScoreDisplay(); save();
+    setTimeout(()=>{
+        if(m.el.parentNode)m.el.parentNode.removeChild(m.el);
+        tasks=tasks.filter(t=>t.id!==taskId);
+        delete meta[taskId]; save(); renderCards(); updateHint();
+    },680);
+}
+
+function addRipple(x,y){const r=document.createElement('div');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';document.getElementById('tank').appendChild(r);setTimeout(()=>r.remove(),680);}
+function addTrail(x,y){const tank=document.getElementById('tank');const t=document.createElement('div');t.className='arrow-trail';t.style.cssText=`left:${x}px;top:${y}px;width:5px;height:5px;transform:translate(-50%,-50%);`;tank.appendChild(t);setTimeout(()=>t.remove(),320);}
+function addSparks(cx,cy){const tank=document.getElementById('tank');for(let i=0;i<9;i++){const s=document.createElement('div');s.className='spark';const ang=(i/9)*Math.PI*2,d=20+Math.random()*32;s.style.cssText=`left:${cx}px;top:${cy}px;transform:translate(-50%,-50%);`;s.style.setProperty('--sx',Math.cos(ang)*d+'px');s.style.setProperty('--sy',Math.sin(ang)*d+'px');tank.appendChild(s);setTimeout(()=>s.remove(),580);}}
+function showExplosion(x,y,stars,pts){const s=stars>0?'⭐'.repeat(stars):'⭐';const div=document.createElement('div');div.className='explosion';div.style.left=(x-55)+'px';div.style.top=(y-28)+'px';div.innerHTML=`<div class="bang-text">💥 Super!!!</div><div class="stars-anim">${s}&nbsp; +${pts}</div>`;document.getElementById('tank').appendChild(div);setTimeout(()=>div.remove(),1700);}
+
+// ─────────────────────────────────────────────────────────
+//  Timers
+// ─────────────────────────────────────────────────────────
+function tickTimers(){tasks.forEach(refreshTimer);}
+function refreshTimer(task){
+    const el=document.getElementById('tm-'+task.id);if(!el)return;
+    const diff=task.expiresAt-Date.now();
+    if(diff<=0){el.textContent='⚠️ Expired';el.style.color='#ff7070';meta[task.id]?.el.classList.add('expired');}
+    else{const h=Math.floor(diff/3600000),mn=Math.floor((diff%3600000)/60000);el.textContent=h>24?`${Math.floor(h/24)}d`:h>0?`${h}h ${mn}m`:`${mn}m`;el.style.color=diff<3600000?'#FFAA44':'rgba(255,255,255,0.78)';}
+}
+
+// ─────────────────────────────────────────────────────────
+//  Score display
+// ─────────────────────────────────────────────────────────
+function updateScoreDisplay(){
+    const sc=document.getElementById('scoreChip'),st=document.getElementById('starsChip');
+    sc.textContent=`🎯 Score: ${score}`;st.textContent=`⭐ ${totalStars} stars`;
+    sc.classList.remove('pop');st.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop');st.classList.add('pop');
+}
+
+// ─────────────────────────────────────────────────────────
+//  Render category cards (left panel)
+// ─────────────────────────────────────────────────────────
+function renderCards() {
+    ['dharma','tapasya','peace'].forEach(cat => {
+        const catTasks = tasks.filter(t => t.category === cat);
+        const count    = catTasks.length;
+
+        // Update count
+        document.getElementById('count-'+cat).textContent = count + (count===1?' task':' tasks');
+
+        // Progress bar: fill % based on stars earned (rough indicator)
+        // Use: tasks that still have all 5 stars = 100% healthy
+        const avgStars = count > 0
+            ? catTasks.reduce((sum,t)=>sum+calcStars(t),0) / count / 5 * 100
+            : 0;
+        document.getElementById('prog-'+cat).style.width = avgStars.toFixed(0) + '%';
+
+        // Task list
+        const listEl = document.getElementById('list-'+cat);
+        if (count === 0) {
+            listEl.innerHTML = '<div class="cat-empty">No tasks yet<br><small>Add a task to begin your journey</small></div>';
+        } else {
+            listEl.innerHTML = catTasks.slice(0,4).map(t => {
+                const exp   = isExpired(t);
+                const diff  = t.expiresAt - Date.now();
+                const h     = Math.floor(diff/3600000);
+                const dueStr = exp ? '⚠️ Expired' : h>24 ? `${Math.floor(h/24)}d left` : h>0 ? `${h}h left` : `${Math.floor((diff%3600000)/60000)}m left`;
+                const urgent = diff < 3600000;
+                return `<div class="cat-task-item" onclick="flashFish('${t.id}')">
+                    <div class="cat-task-dot"></div>
+                    <div class="cat-task-item-name">${escHtml(t.name)}</div>
+                    <div class="cat-task-item-due${urgent?' urgent':''}">${dueStr}</div>
+                </div>`;
+            }).join('') + (count>4?`<div style="font-size:10px;color:#aaa;padding:4px 0;text-align:center">+${count-4} more...</div>`:'');
+        }
+    });
+}
+
+function flashFish(id){const vis=document.getElementById('vis-'+id);if(vis){vis.style.filter='drop-shadow(0 0 22px #FFD700) brightness(1.8)';setTimeout(()=>vis.style.filter='',800);}}
+
+// ─────────────────────────────────────────────────────────
+//  Tank decorations
+// ─────────────────────────────────────────────────────────
+function buildDecor(){
+    const tank=document.getElementById('tank');
+
+    // Bright light rays from surface
+    [5,15,26,38,50,62,75,86,94].forEach((pos,i)=>{
+        const r=document.createElement('div'); r.className='ray';
+        Object.assign(r.style,{left:pos+'%',height:(55+Math.random()*35)+'vh',width:(22+Math.random()*55)+'px',animationDelay:(i*1.1)+'s',animationDuration:(5+Math.random()*5)+'s'});
+        tank.appendChild(r);
+    });
+
+    // Bubbles
+    for(let i=0;i<30;i++){
+        const b=document.createElement('div'); b.className='bubble';
+        const sz=3+Math.random()*14;
+        Object.assign(b.style,{width:sz+'px',height:sz+'px',left:Math.random()*97+'%',animationDuration:(5+Math.random()*12)+'s',animationDelay:(Math.random()*16)+'s'});
+        tank.appendChild(b);
+    }
+
+    // Seaweed — concentrated LEFT and scattered middle, matching reference
+    [0,3,7,13,19,42,58,68].forEach(pos=>{
+        const sw=document.createElement('div'); sw.className='seaweed';
+        const h=100+Math.random()*130, w=13+Math.random()*11;
+        const hue=108+Math.random()*35, dark=pos<22;
+        Object.assign(sw.style,{left:pos+'%',height:h+'px',width:w+'px',
+            background:dark
+              ? `linear-gradient(to top,hsl(${hue},70%,30%),hsl(${hue+6},78%,45%),hsl(${hue+3},88%,60%))`
+              : `linear-gradient(to top,hsl(${hue},80%,40%),hsl(${hue+8},90%,55%),hsl(${hue+4},95%,70%))`,
+            animationDuration:(1.5+Math.random()*2)+'s',animationDelay:(Math.random()*3)+'s',
+            borderRadius:'20px 20px 0 0'});
+        tank.appendChild(sw);
+    });
+
+    // ── BIG Nemo-style coral reef — fills bottom exactly like reference ──
+    // Reference: dark green seaweed left, large pink/red coral right, dark rocky floor
+
+    const leftSeaweed = document.createElement('div');
+    leftSeaweed.className='coral';
+    leftSeaweed.style.left='0%';
+    leftSeaweed.innerHTML=`<svg viewBox="0 0 200 220" width="200" height="220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sw1" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#008033"/><stop offset="50%" stop-color="#00b347"/><stop offset="100%" stop-color="#33ff77"/></linearGradient>
+        <linearGradient id="sw2" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#006622"/><stop offset="50%" stop-color="#009933"/><stop offset="100%" stop-color="#1aff66"/></linearGradient>
+      </defs>
+      <!-- tall vibrant seaweed blades -->
+      <rect x="18"  y="20"  width="18" height="200" rx="9"  fill="url(#sw1)" opacity="0.95"/>
+      <rect x="44"  y="45"  width="16" height="175" rx="8"  fill="url(#sw2)" opacity="0.9"/>
+      <rect x="68"  y="10"  width="20" height="210" rx="10" fill="url(#sw1)" opacity="0.95"/>
+      <rect x="95"  y="55"  width="14" height="165" rx="7"  fill="url(#sw2)" opacity="0.85"/>
+      <rect x="118" y="30"  width="18" height="190" rx="9"  fill="url(#sw1)" opacity="0.9"/>
+      <rect x="144" y="70"  width="15" height="150" rx="7.5" fill="url(#sw2)" opacity="0.85"/>
+      <rect x="168" y="50"  width="17" height="170" rx="8.5" fill="url(#sw1)" opacity="0.9"/>
+      <!-- rounded leaf tops -->
+      <ellipse cx="27"  cy="20"  rx="12" ry="8"  fill="#33ff77" opacity="0.9"/>
+      <ellipse cx="52"  cy="45"  rx="10" ry="7"  fill="#1aff66" opacity="0.85"/>
+      <ellipse cx="78"  cy="10"  rx="13" ry="9"  fill="#33ff77" opacity="0.9"/>
+      <ellipse cx="102" cy="55"  rx="9"  ry="6.5" fill="#1aff66" opacity="0.85"/>
+      <ellipse cx="127" cy="30"  rx="12" ry="8"  fill="#33ff77" opacity="0.9"/>
+      <ellipse cx="151" cy="70"  rx="9"  ry="6.5" fill="#1aff66" opacity="0.85"/>
+      <ellipse cx="176" cy="50"  rx="11" ry="7.5" fill="#33ff77" opacity="0.9"/>
+    </svg>`;
+    tank.appendChild(leftSeaweed);
+
+    const rightCoral = document.createElement('div');
+    rightCoral.className='coral';
+    rightCoral.style.right='0%';
+    rightCoral.style.left='auto';
+    rightCoral.innerHTML=`<svg viewBox="0 0 260 240" width="260" height="240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="cp1" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFaae6"/><stop offset="100%" stop-color="#ff33aa"/></radialGradient>
+        <radialGradient id="cp2" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FF99cc"/><stop offset="100%" stop-color="#ff0066"/></radialGradient>
+        <radialGradient id="cp3" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFccf2"/><stop offset="100%" stop-color="#ff66cc"/></radialGradient>
+      </defs>
+      <!-- bright pink cartoon coral -->
+      <rect x="116" y="30"  width="24" height="210" rx="12" fill="#ff33aa"/>
+      <ellipse cx="128" cy="26"  rx="45" ry="28" fill="url(#cp1)"/>
+      <ellipse cx="128" cy="20"  rx="35" ry="20" fill="url(#cp3)"/>
+      <!-- left branch -->
+      <rect x="58"  y="55"  width="20" height="185" rx="10" fill="#ff0066"/>
+      <ellipse cx="68"  cy="50"  rx="38" ry="24" fill="url(#cp2)"/>
+      <ellipse cx="68"  cy="44"  rx="28" ry="18" fill="url(#cp3)"/>
+      <!-- right branch -->
+      <rect x="180" y="45"  width="20" height="195" rx="10" fill="#ff33aa"/>
+      <ellipse cx="190" cy="40"  rx="40" ry="25" fill="url(#cp1)"/>
+      <ellipse cx="190" cy="34"  rx="30" ry="18" fill="url(#cp3)"/>
+      <!-- small left sprout -->
+      <rect x="22"  y="90"  width="18" height="150" rx="9" fill="#ff0055"/>
+      <ellipse cx="31"  cy="86"  rx="30" ry="20" fill="url(#cp2)"/>
+      <ellipse cx="31"  cy="80"  rx="22" ry="14" fill="url(#cp3)"/>
+      <!-- small right sprout -->
+      <rect x="228" y="100" width="16" height="140" rx="8" fill="#ff33aa"/>
+      <ellipse cx="236" cy="96"  rx="28" ry="18" fill="url(#cp1)"/>
+      <ellipse cx="236" cy="90"  rx="20" ry="14" fill="url(#cp3)"/>
+    </svg>`;
+    tank.appendChild(rightCoral);
+
+    // CENTRE-RIGHT: smaller orange coral accent
+    const midCoral = document.createElement('div');
+    midCoral.className='coral';
+    midCoral.style.left='55%';
+    midCoral.innerHTML=`<svg viewBox="0 0 120 160" width="120" height="160" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="oc1" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFCC88"/><stop offset="100%" stop-color="#CC5500"/></radialGradient></defs>
+      <rect x="55" y="30"  width="12" height="130" rx="6" fill="#BB4400"/>
+      <ellipse cx="61" cy="26"  rx="28" ry="16" fill="url(#oc1)"/>
+      <ellipse cx="61" cy="20"  rx="20" ry="11" fill="#FFDD99"/>
+      <rect x="20" y="55"  width="10" height="105" rx="5" fill="#AA3300"/>
+      <ellipse cx="25" cy="51"  rx="22" ry="13" fill="url(#oc1)"/>
+      <rect x="88" y="60"  width="10" height="100" rx="5" fill="#AA3300"/>
+      <ellipse cx="93" cy="56"  rx="20" ry="12" fill="url(#oc1)"/>
+    </svg>`;
+    tank.appendChild(midCoral);
+
+    // Light caustic patches
+    for(let i=0;i<8;i++){
+        const ca=document.createElement('div'); ca.className='caustic';
+        Object.assign(ca.style,{width:(80+Math.random()*110)+'px',height:(30+Math.random()*40)+'px',
+            bottom:(40+Math.random()*90)+'px',left:(Math.random()*88)+'%',
+            animationDuration:(3+Math.random()*5)+'s',animationDelay:(Math.random()*6)+'s'});
+        tank.appendChild(ca);
+    }
+}
+
+// ─────────────────────────────────────────────────────────
+//  Helpers
+// ─────────────────────────────────────────────────────────
+function isExpired(t){return Date.now()>t.expiresAt;}
+function updateHint(){document.getElementById('tankHint').classList.toggle('hidden',tasks.length>0);}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function save(){localStorage.setItem('fb_tasks',JSON.stringify(tasks));localStorage.setItem('fb_score',score);localStorage.setItem('fb_stars',totalStars);}
+function resetAll(){if(!confirm('Reset everything?'))return;tasks=[];score=0;totalStars=0;document.querySelectorAll('.fish').forEach(e=>e.remove());Object.keys(meta).forEach(k=>delete meta[k]);save();updateScoreDisplay();renderCards();updateHint();}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(open http://localhost:8080/)",
+      "Bash(lsof -ti:8080)",
+      "WebFetch(domain:www.behance.net)",
+      "WebSearch"
+    ]
+  }
+}
